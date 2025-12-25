@@ -4,8 +4,6 @@ services:
       context: ../..
       args:
         TESTS_ENABLE: "${TESTS_ENABLE-1}"
-    ports:
-      - "9080:8080"
     environment:
       # AspNetCore
       ASPNETCORE_ENVIRONMENT: Development # Enable swagger
@@ -14,7 +12,21 @@ services:
       AWS_SERVICE_URL: http://localstack:4566
       AWS_ACCESS_KEY_ID: foo
       AWS_SECRET_ACCESS_KEY: bar
+      # Auth0
+      AUTH0__DOMAIN: "${TEST_APP_AUTH0_DOMAIN}"
+      AUTH0__CLIENT_ID: "${TEST_APP_AUTH0_CLIENT_ID}"
       # General
       LOGGING__LOG_LEVEL__DEFAULT: Information
       # App-specific variables
-      STORAGE__EXAMPLE_ITEM__TABLE_NAME: exampl
+
+  https:
+    image: haproxy:2.8 # Use a recent stable image
+    container_name: haproxy
+    ports:
+      #- "8080:80"   # HTTP port
+      - "8443:443" # HTTPS port
+    volumes:
+      # Mount the configuration file
+      - ./haproxy-config/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      # Mount the certificates directory
+      - ./haproxy-config/certs/:/usr/local/etc/haproxy/certs/:ro
